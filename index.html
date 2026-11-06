@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Qarjy — Жеке қаржы менеджері</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">Q</span><span>Qarjy<span class="brand-dot">.</span></span></a>
+      <div class="side-label">МӘЗІР</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Басты бет</button>
+        <button class="nav-item" data-page="transactions"><span class="nav-icon">⇄</span>Операциялар</button>
+        <button class="nav-item" data-page="budgets"><span class="nav-icon">◷</span>Бюджет</button>
+        <button class="nav-item" data-page="analytics"><span class="nav-icon">▥</span>Статистика</button>
+      </nav>
+      <div class="side-label side-label-bottom">ЖЕКЕ БӨЛІМ</div>
+      <nav class="nav">
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Баптаулар</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><b>Қаржыңызды бақылаңыз</b><p>Кіріс пен шығысты реттеп, мақсатыңызға жақындаңыз.</p></div>
+        <div class="profile"><div class="avatar">Ә</div><div><b id="profileName">Әділет</b><small>Жеке аккаунт</small></div><button class="more-btn" title="Шығу" id="logoutBtn">⋯</button></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div><div class="eyebrow">ҚАРЖЫНЫ БАСҚАРУ</div><h1 id="pageTitle">Қайырлы күн, Әділет! 👋</h1></div>
+        <div class="top-actions"><span class="today" id="todayLabel"></span><button class="icon-btn" title="Хабарландырулар">♧</button><div class="avatar small">Ә</div></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="summary-grid">
+          <article class="balance-card">
+            <div class="card-top"><span>Жалпы баланс</span><span class="balance-chip">● Барлық шот</span></div>
+            <div class="balance-value" id="totalBalance">₸0</div>
+            <div class="balance-foot"><span>Алдыңғы аймен салыстырғанда</span><b class="positive">↗ <span id="balanceChange">0%</span></b></div>
+            <div class="balance-decoration"></div>
+          </article>
+          <article class="metric-card"><div class="metric-head"><span>Жалпы кіріс</span><span class="metric-icon income-icon">↙</span></div><div class="metric-value" id="totalIncome">₸0</div><div class="metric-note positive">↑ Ақша түсуі</div></article>
+          <article class="metric-card"><div class="metric-head"><span>Жалпы шығыс</span><span class="metric-icon expense-icon">↗</span></div><div class="metric-value" id="totalExpense">₸0</div><div class="metric-note negative">↓ Ақша жұмсалуы</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Ақша қозғалысы</h2><p>Кіріс пен шығыстың арақатынасы</p></div><select id="chartPeriod" class="select"><option value="week">Соңғы 7 күн</option><option value="month">Соңғы 6 ай</option></select></div>
+            <div class="legend"><span><i class="legend-dot blue"></i>Кіріс</span><span><i class="legend-dot lilac"></i>Шығыс</span></div>
+            <div class="chart-wrap"><canvas id="cashChart" height="220"></canvas></div>
+          </article>
+          <article class="panel budget-panel">
+            <div class="panel-heading"><div><h2>Бюджет жоспары</h2><p>Осы айдағы шығын лимиті</p></div><button class="text-btn" data-goto="budgets">Барлығы →</button></div>
+            <div class="budget-total"><b id="budgetUsed">₸0</b><span id="budgetLimit">₸0 лимит</span></div>
+            <div class="progress"><span id="budgetProgress"></span></div>
+            <div class="budget-caption"><span id="budgetPercent">0% пайдаланылды</span><span id="budgetRemain">₸0 қалды</span></div>
+            <div class="mini-categories" id="miniCategories"></div>
+          </article>
+        </div>
+
+        <article class="panel transactions-panel">
+          <div class="panel-heading"><div><h2>Соңғы операциялар</h2><p>Қаржы тарихындағы соңғы әрекеттер</p></div><button class="text-btn" data-goto="transactions">Барлығын көру →</button></div>
+          <div class="table-scroll"><table><thead><tr><th>ОПЕРАЦИЯ</th><th>САНАТ</th><th>КҮНІ</th><th>СОМAСЫ</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-toolbar"><div><h2>Операциялар</h2><p>Кірістер мен шығыстарды басқарыңыз</p></div><button class="primary-btn" id="addTransactionBtn">＋ Операция қосу</button></div>
+        <div class="panel filters"><input id="searchTransactions" class="search-input" placeholder="⌕  Операцияны іздеу..."><select id="typeFilter" class="select"><option value="all">Барлығы</option><option value="income">Кіріс</option><option value="expense">Шығыс</option></select><select id="categoryFilter" class="select"><option value="all">Барлық санат</option></select></div>
+        <article class="panel"><div class="table-scroll"><table><thead><tr><th>ОПЕРАЦИЯ</th><th>САНАТ</th><th>КҮНІ</th><th>ТҮРІ</th><th>СОМАСЫ</th><th></th></tr></thead><tbody id="allRows"></tbody></table></div><div class="empty-state hidden" id="emptyTransactions">Операциялар табылмады.</div></article>
+      </section>
+
+      <section class="page" id="page-budgets">
+        <div class="page-toolbar"><div><h2>Бюджет жоспары</h2><p>Айлық шығындарыңызға шектеу қойыңыз</p></div><button class="primary-btn" id="editBudgetBtn">✎ Лимитті өзгерту</button></div>
+        <div class="budget-overview"><div class="panel"><span class="muted">Айлық лимит</span><div class="big-number" id="budgetPageLimit">₸0</div><small>Жоспарланған бюджет</small></div><div class="panel"><span class="muted">Жұмсалғаны</span><div class="big-number" id="budgetPageUsed">₸0</div><small>Осы айда</small></div><div class="panel"><span class="muted">Қалғаны</span><div class="big-number" id="budgetPageLeft">₸0</div><small>Қолжетімді қаражат</small></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>Санаттар бойынша бюджет</h2><p>Әр санаттағы шығын көлемі</p></div></div><div id="budgetCategoryList" class="budget-list"></div></div>
+      </section>
+
+      <section class="page" id="page-analytics">
+        <div class="page-toolbar"><div><h2>Статистика</h2><p>Қаржылық әдеттеріңізге шолу</p></div><select class="select" id="analyticsPeriod"><option value="month">Осы ай</option><option value="all">Барлық уақыт</option></select></div>
+        <div class="summary-grid analytics-summary"><article class="metric-card"><div class="metric-head"><span>Кіріс</span><span class="metric-icon income-icon">↙</span></div><div class="metric-value" id="analyticsIncome">₸0</div></article><article class="metric-card"><div class="metric-head"><span>Шығыс</span><span class="metric-icon expense-icon">↗</span></div><div class="metric-value" id="analyticsExpense">₸0</div></article><article class="metric-card"><div class="metric-head"><span>Жинақ</span><span class="metric-icon save-icon">✧</span></div><div class="metric-value" id="analyticsSaving">₸0</div></article></div>
+        <div class="content-grid"><article class="panel"><div class="panel-heading"><div><h2>Шығын санаттары</h2><p>Қайда көбірек ақша жұмсалды?</p></div></div><div id="categoryStats" class="category-stats"></div></article><article class="panel"><div class="panel-heading"><div><h2>Қаржы қорытындысы</h2><p>Таңдалған кезең</p></div></div><div class="insight-box"><span>✦</span><div><b id="insightTitle">Жақсы бастама!</b><p id="insightText">Операция қосқан сайын статистика жаңарып отырады.</p></div></div><div class="insight-row"><span>Орташа шығын</span><b id="averageExpense">₸0</b></div><div class="insight-row"><span>Операциялар саны</span><b id="transactionCount">0</b></div></article></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-toolbar"><div><h2>Баптаулар</h2><p>Жеке профиліңіз бен деректеріңіз</p></div></div>
+        <div class="panel settings-panel"><h2>Профиль</h2><label>Атыңыз<input id="nameSetting" class="form-input" value="Әділет"></label><label>Валюта<select id="currencySetting" class="form-input"><option value="KZT">Қазақстан теңгесі (₸)</option></select></label><button class="primary-btn" id="saveSettings">Өзгерістерді сақтау</button><hr><h2>Деректер</h2><p class="muted">Барлық операциялар осы браузерде сақталады (LocalStorage).</p><button class="danger-btn" id="resetData">Демо деректерді бастапқы күйге қайтару</button></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="transactionModal">
+    <div class="modal"><div class="modal-heading"><div><h2>Жаңа операция</h2><p>Кіріс немесе шығыс енгізіңіз</p></div><button class="close-btn" data-close>×</button></div>
+      <form id="transactionForm">
+        <div class="type-switch"><label><input type="radio" name="type" value="expense" checked><span>− Шығыс</span></label><label><input type="radio" name="type" value="income"><span>＋ Кіріс</span></label></div>
+        <label>Операция атауы<input required id="txTitle" class="form-input" placeholder="Мысалы, Азық-түлік"></label>
+        <div class="form-row"><label>Сома (₸)<input required id="txAmount" class="form-input" type="number" min="1" step="1" placeholder="15000"></label><label>Санат<select id="txCategory" class="form-input"></select></label></div>
+        <label>Күні<input id="txDate" class="form-input" type="date" required></label>
+        <button class="primary-btn full-btn" type="submit">Операцияны сақтау</button>
+      </form>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="budgetModal"><div class="modal compact-modal"><div class="modal-heading"><div><h2>Бюджет лимиті</h2><p>Бір айға жоспарланған сома</p></div><button class="close-btn" data-close>×</button></div><form id="budgetForm"><label>Айлық лимит (₸)<input class="form-input" id="budgetInput" type="number" min="1" required></label><button class="primary-btn full-btn">Сақтау</button></form></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -20,6 +20,8 @@ const demo = {
   ]
 };
 let state = load();
+let allKazakhUnis = [];
+
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(demo)}catch{return structuredClone(demo)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function money(n){return new Intl.NumberFormat("kk-KZ",{maximumFractionDigits:0}).format(Math.round(n||0))+" ₸"}
@@ -27,7 +29,21 @@ function fmtDate(s){return new Date(s+"T00:00:00").toLocaleDateString("kk-KZ",{d
 function monthTx(){const m=new Date().toISOString().slice(0,7);return state.transactions.filter(t=>t.date.startsWith(m))}
 function sums(list){return {income:list.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0),expense:list.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0)}}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
-function nav(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const titles={dashboard:`Қайырлы күн, ${state.name}! 👋`,transactions:"Операциялар",budgets:"Бюджет жоспары",analytics:"Статистика",settings:"Баптаулар"};document.getElementById("pageTitle").textContent=titles[page];document.getElementById("sidebar").classList.remove("open");render()}
+function nav(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const titles={
+    dashboard:`Қайырлы күн, ${state.name}! 👋`,
+    transactions:"Операциялар",
+    budgets:"Бюджет жоспары",
+    analytics:"Статистика",
+    universities:"Қазақстан университеттері",
+    settings:"Баптаулар"
+  };
+  document.getElementById("pageTitle").textContent=titles[page]||"Qarjy";
+  document.getElementById("sidebar").classList.remove("open");
+  render();
+}
 function render(){
  const all=sums(state.transactions), month=monthTx(), ms=sums(month), balance=all.income-all.expense;
  document.getElementById("profileName").textContent=state.name;document.querySelector(".avatar").textContent=state.name.slice(0,1).toUpperCase();document.querySelector(".small.avatar").textContent=state.name.slice(0,1).toUpperCase();
@@ -51,7 +67,10 @@ function roundRect(ctx,x,y,w,h,r){if(h<1)return;ctx.beginPath();ctx.roundRect(x,
 function fillCategories(){const select=document.getElementById("txCategory");const type=document.querySelector('input[name="type"]:checked').value;select.innerHTML=categories[type].map(c=>`<option>${c}</option>`).join("")}
 function openModal(id){document.getElementById(id).classList.remove("hidden")}
 function closeModal(el){el.classList.add("hidden")}
-document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.page)));
+
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>{
+  if(b.dataset.page) nav(b.dataset.page);
+}));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>nav(b.dataset.goto)));
 document.getElementById("mobileMenu").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
 document.getElementById("addTransactionBtn").onclick=()=>{document.getElementById("transactionForm").reset();document.getElementById("txDate").value=dateStr(new Date());fillCategories();openModal("transactionModal")};
@@ -70,45 +89,48 @@ document.getElementById("resetData").onclick=()=>{if(confirm("Барлық өз�
 document.getElementById("logoutBtn").onclick=()=>toast("Бұл демо-нұсқада аккаунттан шығу функциясы қарастырылмаған");
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("kk-KZ",{day:"numeric",month:"long",year:"numeric"});
 document.getElementById("categoryFilter").innerHTML='<option value="all">Барлық санат</option>'+[...new Set([...categories.expense,...categories.income])].map(c=>`<option>${c}</option>`).join("");
-fillCategories();render();window.addEventListener("resize",drawChart);async function loadUniversitiesFromApi() {
-  let panel = document.getElementById("universities-api-panel");
-  if (!panel) {
-    panel = document.createElement("section");
-    panel.id = "universities-api-panel";
-    panel.style.margin = "20px";
-    panel.style.padding = "16px";
-    panel.style.background = "#ffffff";
-    panel.style.borderRadius = "12px";
-    panel.innerHTML = '<h3>Қазақстан университеттері (API)</h3><ul id="universities-api-list"><li>Жүктелуде...</li></ul>';
-    document.body.appendChild(panel);
+
+function renderUniversities(list) {
+  const ul = document.getElementById("universities-list");
+  const status = document.getElementById("uniStatus");
+  if (!ul) return;
+
+  if (!list.length) {
+    ul.innerHTML = "";
+    if (status) status.textContent = "Университет табылмады.";
+    return;
   }
 
-  const list = document.getElementById("universities-api-list");
+  if (status) status.textContent = `Табылған университеттер саны: ${list.length}`;
+  ul.innerHTML = list.map((uni) => {
+    const site = uni.web_pages && uni.web_pages[0] ? uni.web_pages[0] : "#";
+    return `<li><strong>${escapeHTML(uni.name)}</strong> — <a href="${escapeHTML(site)}" target="_blank" rel="noopener">${escapeHTML(site)}</a></li>`;
+  }).join("");
+}
+
+async function loadUniversitiesFromApi() {
+  const status = document.getElementById("uniStatus");
   try {
     const response = await fetch("https://universities.hipolabs.com/search?country=Kazakhstan");
-    const universities = await response.json();
-
-    list.innerHTML = "";
-    universities.slice(0, 20).forEach((uni) => {
-      const li = document.createElement("li");
-      const site = uni.web_pages && uni.web_pages[0] ? uni.web_pages[0] : "#";
-      li.innerHTML = `<strong>${uni.name}</strong> — <a href="${site}" target="_blank" rel="noopener">${site}</a>`;
-      list.appendChild(li);
-    });
+    if (!response.ok) throw new Error("API жауабы қате");
+    allKazakhUnis = await response.json();
+    renderUniversities(allKazakhUnis);
   } catch (error) {
-    list.innerHTML = "<li>Деректерді жүктеу кезінде қате шықты.</li>";
+    if (status) status.textContent = "Деректерді жүктеу кезінде қате шықты.";
     console.error(error);
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadUniversitiesFromApi();
+const uniSearch = document.getElementById("uniSearchInput");
+if (uniSearch) {
+  uniSearch.addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = allKazakhUnis.filter((u) => u.name.toLowerCase().includes(q));
+    renderUniversities(filtered);
+  });
+}
 
-  const uniBtn = document.getElementById("uni-nav-btn");
-  if (uniBtn) {
-    uniBtn.addEventListener("click", () => {
-      const panel = document.getElementById("universities-api-panel");
-      if (panel) panel.scrollIntoView({ behavior: "smooth" });
-    });
-  }
-});
+fillCategories();
+render();
+loadUniversitiesFromApi();
+window.addEventListener("resize", drawChart);

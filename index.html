@@ -9,11 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<section id="universities-section" style="margin: 20px; padding: 16px; background: #ffffff; border-radius: 12px;">
-  <h3>Қазақстан университеттері</h3>
-  <ul id="universities-list"></ul>
-</section>
-<script src="app.js"></script>
+  
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -27,7 +23,7 @@
       </nav>
       <div class="side-label side-label-bottom">ЖЕКЕ БӨЛІМ</div>
       <nav class="nav">
-        <button class="nav-item" id="uni-nav-btn" type="button">
+      <button class="nav-item" id="uni-nav-btn" data-page="universities" type="button">
   <span class="nav-icon">🎓</span>Университеттер
 </button>
         <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Баптаулар</button>
@@ -83,7 +79,31 @@
         <div class="panel filters"><input id="searchTransactions" class="search-input" placeholder="⌕  Операцияны іздеу..."><select id="typeFilter" class="select"><option value="all">Барлығы</option><option value="income">Кіріс</option><option value="expense">Шығыс</option></select><select id="categoryFilter" class="select"><option value="all">Барлық санат</option></select></div>
         <article class="panel"><div class="table-scroll"><table><thead><tr><th>ОПЕРАЦИЯ</th><th>САНАТ</th><th>КҮНІ</th><th>ТҮРІ</th><th>СОМАСЫ</th><th></th></tr></thead><tbody id="allRows"></tbody></table></div><div class="empty-state hidden" id="emptyTransactions">Операциялар табылмады.</div></article>
       </section>
-
+      <section class="page" id="page-universities">
+        <div class="page-toolbar">
+          <div>
+            <h2>Қазақстан университеттері</h2>
+            <p>Ашық API арқылы алынған ЖОО тізімі</p>
+          </div>
+          <input id="uniSearchInput" class="search-input" placeholder="Университет атауын іздеу...">
+        </div>
+        <article class="panel">
+          <p class="muted" id="uniStatus">Деректер жүктелуде...</p>
+          <ul id="universities-list"></ul>
+        </article>
+      </section><section class="page" id="page-universities">
+        <div class="page-toolbar">
+          <div>
+            <h2>Қазақстан университеттері</h2>
+            <p>Ашық API арқылы алынған ЖОО тізімі</p>
+          </div>
+          <input id="uniSearchInput" class="search-input" placeholder="Университет атауын іздеу...">
+        </div>
+        <article class="panel">
+          <p class="muted" id="uniStatus">Деректер жүктелуде...</p>
+          <ul id="universities-list"></ul>
+        </article>
+      </section>
       <section class="page" id="page-budgets">
         <div class="page-toolbar"><div><h2>Бюджет жоспары</h2><p>Айлық шығындарыңызға шектеу қойыңыз</p></div><button class="primary-btn" id="editBudgetBtn">✎ Лимитті өзгерту</button></div>
         <div class="budget-overview"><div class="panel"><span class="muted">Айлық лимит</span><div class="big-number" id="budgetPageLimit">₸0</div><small>Жоспарланған бюджет</small></div><div class="panel"><span class="muted">Жұмсалғаны</span><div class="big-number" id="budgetPageUsed">₸0</div><small>Осы айда</small></div><div class="panel"><span class="muted">Қалғаны</span><div class="big-number" id="budgetPageLeft">₸0</div><small>Қолжетімді қаражат</small></div></div>

@@ -70,4 +70,45 @@ document.getElementById("resetData").onclick=()=>{if(confirm("Барлық өз�
 document.getElementById("logoutBtn").onclick=()=>toast("Бұл демо-нұсқада аккаунттан шығу функциясы қарастырылмаған");
 document.getElementById("todayLabel").textContent=new Date().toLocaleDateString("kk-KZ",{day:"numeric",month:"long",year:"numeric"});
 document.getElementById("categoryFilter").innerHTML='<option value="all">Барлық санат</option>'+[...new Set([...categories.expense,...categories.income])].map(c=>`<option>${c}</option>`).join("");
-fillCategories();render();window.addEventListener("resize",drawChart);
+fillCategories();render();window.addEventListener("resize",drawChart);async function loadUniversitiesFromApi() {
+  let panel = document.getElementById("universities-api-panel");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "universities-api-panel";
+    panel.style.margin = "20px";
+    panel.style.padding = "16px";
+    panel.style.background = "#ffffff";
+    panel.style.borderRadius = "12px";
+    panel.innerHTML = '<h3>Қазақстан университеттері (API)</h3><ul id="universities-api-list"><li>Жүктелуде...</li></ul>';
+    document.body.appendChild(panel);
+  }
+
+  const list = document.getElementById("universities-api-list");
+  try {
+    const response = await fetch("https://universities.hipolabs.com/search?country=Kazakhstan");
+    const universities = await response.json();
+
+    list.innerHTML = "";
+    universities.slice(0, 20).forEach((uni) => {
+      const li = document.createElement("li");
+      const site = uni.web_pages && uni.web_pages[0] ? uni.web_pages[0] : "#";
+      li.innerHTML = `<strong>${uni.name}</strong> — <a href="${site}" target="_blank" rel="noopener">${site}</a>`;
+      list.appendChild(li);
+    });
+  } catch (error) {
+    list.innerHTML = "<li>Деректерді жүктеу кезінде қате шықты.</li>";
+    console.error(error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadUniversitiesFromApi();
+
+  const uniBtn = document.getElementById("uni-nav-btn");
+  if (uniBtn) {
+    uniBtn.addEventListener("click", () => {
+      const panel = document.getElementById("universities-api-panel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+});
